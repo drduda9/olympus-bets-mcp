@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from datetime import datetime, timedelta
 from typing import Any, Literal
 from zoneinfo import ZoneInfo
@@ -48,6 +49,22 @@ EST = ZoneInfo("America/New_York")
 def today_est() -> str:
     """Return today's date in YYYY-MM-DD using EST (the platform's canonical timezone)."""
     return datetime.now(EST).strftime("%Y-%m-%d")
+
+
+_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _resolve_date(date: str | None) -> str | None:
+    """Validate a client-supplied date, returning it (or today) when well-formed and
+    ``None`` when malformed. The ``date`` value is interpolated into data-file paths
+    by the loader (e.g. ``data/<league>/cache/{date}.json``); without this guard a
+    crafted value like ``../../best_bets/latest.premium`` would traverse out of the
+    league cache directory and read arbitrary JSON. Whitelisting the exact
+    ``YYYY-MM-DD`` shape removes the traversal surface at the tool boundary.
+    """
+    if not date:
+        return today_est()
+    return date if _DATE_RE.fullmatch(date) else None
 
 
 # ────────────────────────────────────────────────────────────────────────────
@@ -632,7 +649,9 @@ def get_league_schedule(
         Team / esports / tennis leagues: ``{league, date, count, games: [...]}``.
         GOLF: ``{league, date, event, round, count, projected_winners: [...]}``.
     """
-    target_date = date or today_est()
+    target_date = _resolve_date(date)
+    if target_date is None:
+        return _err("date must be in YYYY-MM-DD format")
     league_u = league.upper()
 
     if league_u == "GOLF":
@@ -698,7 +717,9 @@ def get_game_recommendation(
             golfer's name to get their projected-winner row.
         date: YYYY-MM-DD. Defaults to today (Eastern time).
     """
-    target_date = date or today_est()
+    target_date = _resolve_date(date)
+    if target_date is None:
+        return _err("date must be in YYYY-MM-DD format")
     needle = team.lower()
     league_u = league.upper()
 
