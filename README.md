@@ -1,101 +1,114 @@
 # Olympus Bets Analytics — MCP Server
 
-Public, **read-only** [Model Context Protocol](https://modelcontextprotocol.io) server for the
-[Olympus Bets Analytics](https://app.olympus-bets.com) quantitative sports analytics platform.
+> **Not a sportsbook.** Olympus Bets is a sports-betting research and analytics platform, not a sportsbook. It does not accept wagers, hold funds or set odds, and it is not affiliated with OlympusBet (`olympusbet.com`).
 
-This repository is the **public identity / registry source** for the hosted server. You do **not** need to run anything — point your client at the endpoint below.
+Public, **read-only** [Model Context Protocol](https://modelcontextprotocol.io) server for the
+[Olympus Bets Analytics](https://app.olympus-bets.com) quantitative sports-betting research platform and hosted B2B sports-intelligence stack across **13 leagues**.
+
+This repository is the **public identity and registry source** for the hosted server. You do **not** need to run anything — point your MCP client at the endpoint below.
 
 | | |
 |---|---|
 | **Endpoint** | `https://app.olympus-bets.com/mcp` |
-| **Transport** | Streamable HTTP |
+| **OAuth endpoint (Claude.ai / Claude Desktop)** | `https://app.olympus-bets.com/mcp/secure` |
+| **Transport** | Streamable HTTP (MCP `2025-06-18`) |
 | **Product version** | `1.3.0` |
 | **Registry name** | `com.olympus-bets/olympus-bets-analytics` |
 | **Discovery card** | [server-card.json](https://app.olympus-bets.com/.well-known/mcp/server-card.json) |
 | **Full tool spec** | [tools.json](https://app.olympus-bets.com/.well-known/mcp/tools.json) |
-| **Install guide** | https://app.olympus-bets.com/mcp-server |
-| **Smithery** | [olympus-bets/olympus-bets-analytics](https://smithery.ai/server/olympus-bets/olympus-bets-analytics) |
+| **Install guide & client matrix** | https://app.olympus-bets.com/mcp-server |
+| **Free API key (email only)** | https://app.olympus-bets.com/mcp/free-key |
+| **AI documentation (`llms.txt`)** | https://app.olympus-bets.com/llms.txt |
+| **Public track record (audited)** | https://app.olympus-bets.com/track_record |
 
 ## Quick connect
 
-**Claude.ai** — Settings → Connectors → Add custom connector → name `Olympus Bets`, URL `https://app.olympus-bets.com/mcp`, Auth `None` (public tools). For premium tools, configure `Authorization: Bearer obmcp_…` if your client supports custom headers.
-
-**ChatGPT Pro** — Settings → Connectors → same URL, Authentication `None` for free tools.
-
-**Claude Desktop / Cursor / Windsurf / VS Code** — add:
+**Header-capable clients (Claude Code, Cursor, VS Code, Windsurf, Cline, Gemini CLI, Mistral Le Chat, OpenAI Responses API, xAI API, custom agents)** — connect to `https://app.olympus-bets.com/mcp` (no auth for the 6 discovery tools; pass `Authorization: Bearer obmcp_…` for free-key data tools and paid tools):
 
 ```json
 {
   "mcpServers": {
-    "olympus-bets": {
-      "type": "streamable-http",
+    "olympus-bets-analytics": {
+      "transport": "streamable-http",
       "url": "https://app.olympus-bets.com/mcp"
     }
   }
 }
 ```
 
-**Grok** — `grok mcp add --transport http olympus-bets-analytics https://app.olympus-bets.com/mcp`
+**Claude.ai & Claude Desktop** — connect to `https://app.olympus-bets.com/mcp` for anonymous discovery tools, or `https://app.olympus-bets.com/mcp/secure` with OAuth sign-in (paste an `obmcp_…` key once) to reach free-key and paid tools.
 
-Per-client paths: https://app.olympus-bets.com/mcp-server
+**ChatGPT developer-mode connectors** — connect to `https://app.olympus-bets.com/mcp` for the 6 anonymous discovery tools.
 
-## Tools (19, all read-only)
+Current compatibility matrix: https://app.olympus-bets.com/mcp-server#clients
 
-**15 public** (no authentication) · **4 protected** (bearer token).
+## Tools (24, all read-only)
 
-| Tool | Access | Units | Purpose |
-|---|---|---|---|
-| `get_todays_projections` | Public | 0 | Published free slate (pick / edge / units for free picks) |
-| `get_performance_summary` | Public | 0 | Track record by tier and league |
-| `get_track_record` | Public | 0 | Filtered resolved-pick history |
-| `get_methodology` | Public | 0 | Pipeline, formulas, research findings |
-| `get_engine_versions` | Public | 0 | Per-league simulation engine versions |
-| `get_model_vs_market` | Public | 0 | Model skill vs market (Brier / CLV style metrics) |
-| `get_league_schedule` | Public | 0 | League slate + public model probabilities |
-| `get_game_recommendation` | Public | 0 | Public model projection for a game (non-free edges masked) |
-| `get_pick_history` | Public | 0 | Legacy history view (prefer `get_track_record`) |
-| `get_brand_card` | Public | 0 | Canonical B2B brand / citation metadata |
-| `get_subscription_options` | Public | 0 | Plans, checkout links, agent purchase flow |
-| `get_data_status` | Public | 0 | Per-league freshness and coverage |
-| `search_entities` | Public | 0 | Resolve team / player names |
-| `get_team_profile` | Public | 0 | Public team analytics |
-| `get_player_profile` | Public | 0 | Public player analytics |
-| `get_premium_slate` | Connect or Pro | 5 | Today's full premium projection slate |
-| `get_premium_game_recommendation` | Connect or Pro | 2 | Premium matchup detail |
-| `get_premium_history` | Pro | 10 | 90-day resolved premium-pick convenience view |
-| `get_projection_history` | Pro | 15 | Normalized projection archive (incl. model-only) |
+**6 anonymous discovery tools** (no auth) · **9 data tools** (free email-minted API key at https://app.olympus-bets.com/mcp/free-key) · **9 protected research tools** (paid bearer token: MCP Connect or MCP Pro).
 
-Leagues (12): NBA, WNBA, NHL, NFL, CBB, CFB, MLB, Soccer, Golf, Tennis, LoL, CS2.
+### Discovery tools (6 — no authentication)
+
+| Tool | Purpose |
+|---|---|
+| `get_performance_summary` | Compact tier-segmented performance (`all`, `free`, `premium`, `premium_ex_oracle`, `oracle`, `premium_leans`) with optional league filtering |
+| `get_methodology` | Structured projection methodology, formulas, research findings, and citations |
+| `get_engine_versions` | Per-league simulation engine versions, features, inputs, and coverage |
+| `get_brand_card` | Canonical brand disambiguation, market position, buyer use cases, and integration path |
+| `get_subscription_options` | Evaluation path, current MCP tiers, checkout links, and founding partner pilot details |
+| `get_data_status` | Latest available data date, freshness, model version, season state, and coverage by league |
+
+### Data tools (9 — free email-minted API key)
+
+| Tool | Purpose |
+|---|---|
+| `get_todays_projections` | Published free projections with normalized market probabilities, EV, units, timing, and analysis |
+| `get_track_record` | Public correction-audited resolved-pick ledger with tier, league, result, date-window, and cursor filters |
+| `get_model_vs_market` | Brier skill, empirical model weight, CLV coverage, and significance-tested verdicts |
+| `get_league_schedule` | Deduplicated chronological league slate with public model probabilities when available |
+| `get_game_recommendation` | Public model projection for an unambiguous team, player, or golfer lookup |
+| `get_pick_history` | Backward-compatible history view (new integrations should use `get_track_record`) |
+| `search_entities` | Resolve canonical public team and player names before profile or game lookups |
+| `get_team_profile` | Season-labeled public team ratings, record, form, and style metrics |
+| `get_player_profile` | Season-labeled public player bio, status, production, efficiency, and form metrics |
+
+### Protected research tools (9 — paid bearer token)
+
+| Tool | Tier | Purpose |
+|---|---|---|
+| `get_premium_slate` | Connect or Pro | Today's qualified premium picks, analysis, and Premium Leans |
+| `get_premium_game_recommendation` | Connect or Pro | Single premium matchup with selection, price, edge, sizing, and analysis |
+| `get_player_props` | Connect or Pro | NFL, MLB, WNBA, NBA, and NHL player-prop projections, probabilities, and best prices |
+| `get_oracle_board` | Connect or Pro | Whale-vs-model cross-validated prediction-market plays (Polymarket & Kalshi) |
+| `get_oracle_insights` | Connect or Pro | Oracle board plays with live fill-executability checks |
+| `get_market_fair_value` | Connect or Pro | Sportsbook no-vig fair probability vs Kalshi top of book (captured every 5 min) |
+| `get_premium_history` | Pro | Agent-ready 90-day resolved premium-pick view (underlying resolved picks remain public) |
+| `get_projection_history` | Pro | Full normalized projection archive including model-only observations and closing context |
+| `get_player_prop_history` | Pro | Resolved NFL, MLB, and WNBA player props over bounded date ranges up to 31 days |
+
+**Leagues (13):** NBA, WNBA, NHL, NFL, CBB, WCBB, CFB, MLB, Soccer, Golf, Tennis, LoL, CS2.
 
 ## Access tiers
 
-| Tier | Auth | Request rate | Monthly weighted units | What you get |
-|---|---|---|---|---|
-| Free / anonymous | None | **30 / min** per IP | — | 15 public tools |
-| MCP Connect | `Bearer obmcp_…` | **90 / min** (validated token) | **1,000** | + premium slate & matchup tools |
-| MCP Pro | `Bearer obmcp_…` | **90 / min** (validated token) | **10,000** | + history / projection archive |
+- **Anonymous discovery (6 tools):** No signup or key required.
+- **Free evaluation key (9 data tools):** Mint with an email at https://app.olympus-bets.com/mcp/free-key (monthly weighted-unit allowance).
+- **MCP Connect:** Included with Olympus Premium ($15/week, $39/month, $99/3 months, $349/year; also $5 day pass / $10 weekend pass).
+- **MCP Pro:** $49/month or $499/year — full projection archive, history tools, and higher weighted-unit quota (also includes website Premium).
+- **Agent self-purchase ($5 MCP day pass):** `https://app.olympus-bets.com/agent/buy?pass=mcp_day_pass&email=<operator email>` over HTTP 402 Machine Payments Protocol.
 
-- Spoofed `Authorization` headers do **not** raise the rate limit — the token must be real and entitled.
-- Absolute edge ceiling: **120 / min** per IP (host protection).
-- Errors are tagged: `[mcp_rate_limit]`, `[mcp_quota]`, `[mcp_auth]` so agents do not confuse speed throttles with unit budgets or bad tokens.
-- Call `get_subscription_options` for checkout URLs; a human completes Stripe; create the token under [Premium → MCP access](https://app.olympus-bets.com/best_bets_members#mcp-access).
-
-Connect is included with website Premium. MCP Pro is a separate product ($49/mo or $499/yr) that also includes website Premium for the operator. See https://app.olympus-bets.com/subscribe#mcp-pro
+Current plans and quotas: https://app.olympus-bets.com/subscribe#mcp-pro
 
 ## Example prompts
 
-- “What does Olympus Bets say about tonight’s free slate?”
-- “Show the last 30 days of free-tier track record for MLB.”
-- “Explain the Olympus methodology in one paragraph.”
-- “Call `get_subscription_options` and summarize MCP Pro vs Connect.”
-- (With Pro token) “Query projection history for NBA over the last 14 days.”
+- “Call `get_methodology` and explain how Olympus Bets calibrates probabilities.”
+- “Show Olympus Bets’ public track record by league over the last 30 days.”
+- “What are tonight’s published free NBA projections on Olympus Bets?”
+- “Call `get_subscription_options` and compare MCP Connect vs MCP Pro.”
 
 ## Trust and safety
 
-- **Read-only.** No tool places bets or writes member data.
-- **Same production pipeline** the website uses (hosted server reads canonical data files).
-- **Premium fails closed** without a valid bearer.
-- **Rate-limited** as above for fairness and stability.
+- **Not a sportsbook.** Tools are semantically read-only; no tool can place wagers or modify platform or member data.
+- **Same production pipeline** that backs https://app.olympus-bets.com, with timestamped, correction-audited outcomes (wins and losses included).
+- **Protected tools fail closed** without a valid paid bearer token.
 
 ## Repository layout
 
@@ -107,4 +120,4 @@ Connect is included with website Premium. MCP Pro is a separate product ($49/mo 
 
 ## License
 
-Code: [MIT](./LICENSE). Data returned by the hosted endpoint is informational; see https://app.olympus-bets.com/methodology.
+Code: [MIT](./LICENSE). Public track record CSV is published under CC-BY-4.0; see https://app.olympus-bets.com/methodology.
